@@ -22,6 +22,11 @@ const ev = {
 };
 test('accepts initial null previous state; rejects unsupported fields and invalid identities', () => {
   assert.equal(parseEvent(ev).aggregateVersion, 1);
+  assert.equal(
+    parseEvent({ ...ev, data: { ...ev.data, slotStartsAt: '2026-12-02T11:00:00Z' } }).data
+      .slotStartsAt,
+    '2026-12-02T11:00:00Z',
+  );
   assert.throws(() => parseEvent({ ...ev, extra: true }));
   assert.throws(() => parseEvent({ ...ev, data: { ...ev.data, email: 'invalid' } }));
   assert.throws(() => parseEvent({ ...ev, aggregateVersion: 0 }));

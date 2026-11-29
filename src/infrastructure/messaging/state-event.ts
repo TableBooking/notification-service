@@ -21,8 +21,10 @@ export interface StateEvent {
     previousState: string | null;
     actorId: string;
     tableId?: string | null;
+    tableIds?: string[];
     reason?: string | null;
     commandId?: string;
+    slotStartsAt?: string;
   };
 }
 export function parseEvent(value: unknown): StateEvent {

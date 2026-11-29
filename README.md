@@ -1,5 +1,15 @@
 # Notification service
 
+## Tích hợp toàn hệ thống
+
+Khi chạy cùng Booking, Operations, Auth, Gateway và web-client, dùng [Infrastructure](../infrastructure/PLATFORM.md): chạy `npm run platform:up` từ thư mục Infrastructure. Web ở http://127.0.0.1:5174; email demo trong Mailpit ở http://127.0.0.1:8025.
+
+Cấu hình chung tự cấp database local riêng, role `notification_app` cho runtime và `notification_migrator` cho migration, giữ TLS/CA verification và public key Auth. Không sửa `.env` hoặc ghi vào Supabase hiện có. Hỗ trợ bổ sung trên volume cũ mà không reset dữ liệu.
+
+Consumer dùng `MQ_TOPOLOGY_MODE=shared`, `MQ_RETRY_DELAYS_MS=5000,5000,5000` để khớp topology Infrastructure: main queue có DLX, một queue retry TTL 5 giây, routing key retry/DLQ bằng tên queue chính. Service chỉ khai báo queue của chính mình bằng tài khoản giới hạn quyền. Mode `standalone` mặc định giữ topology và lịch retry riêng của Compose bên dưới. Không đổi mode trên broker cũ đang có resource không tương thích; dùng broker chung được provision sẵn.
+
+Readiness kiểm tra database/migration và consumer RabbitMQ. `npm run platform:smoke` từ Infrastructure đã kiểm tra login thật, lifecycle, timeline, quyền truy cập, notification preferences và email trong Mailpit.
+
 Nhận `booking.state-changed.v1`, lưu thông báo vào Supabase và gửi email demo qua Mailpit.
 
 ## Yêu cầu

@@ -5,11 +5,12 @@ const delays = z
   .string()
   .transform((v) => v.split(',').map(Number))
   .pipe(z.array(z.number().int().positive()).min(1));
-export const schema = z.object({
+const environmentSchema = z.object({
   DB_CONNECTION_TIMEOUT_MS: z.coerce.number().int().positive().default(10000),
   DB_IDLE_TIMEOUT_MS: z.coerce.number().int().positive().default(30000),
   MQ_RETRY_DELAYS_MS: delays.default([5000, 30000, 120000]),
   MQ_MAX_RETRIES: z.coerce.number().int().min(0).default(3),
+  MQ_TOPOLOGY_MODE: z.enum(['standalone', 'shared']).default('standalone'),
   DELIVERY_BACKOFF_MS: delays.default([30000, 120000, 600000, 1800000]),
   DELIVERY_BATCH_SIZE: z.coerce.number().int().positive().default(20),
   SMTP_TIMEOUT_MS: z.coerce.number().int().positive().default(10000),
@@ -43,6 +44,18 @@ export const schema = z.object({
   SMTP_SECURE: z.enum(['true', 'false']).default('false'),
   SMTP_REQUIRE_TLS: z.enum(['true', 'false']).default('false'),
   DELIVERY_WORKER_ENABLED: z.enum(['true', 'false']).default('false'),
+});
+export const schema = environmentSchema.superRefine((value, context) => {
+  if (
+    value.MQ_TOPOLOGY_MODE === 'shared' &&
+    value.MQ_RETRY_DELAYS_MS.some((delay) => delay !== 5000)
+  ) {
+    context.addIssue({
+      code: 'custom',
+      path: ['MQ_RETRY_DELAYS_MS'],
+      message: 'Shared Infrastructure requires the uniform 5000 ms retry queue',
+    });
+  }
 });
 const parsed = schema.safeParse(process.env);
 if (!parsed.success)

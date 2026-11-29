@@ -91,7 +91,10 @@
           "format": "email"
         },
         "tableId": {
-          "type": ["string", "null"]
+          "type": [
+            "string",
+            "null"
+          ]
         },
         "slotId": {
           "type": "string"
@@ -104,11 +107,29 @@
           "type": "string"
         },
         "reason": {
-          "type": ["string", "null"]
+          "type": [
+            "string",
+            "null"
+          ]
         },
         "commandId": {
           "type": "string",
           "format": "uuid"
+        },
+        "tableIds": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 200,
+            "pattern": "\\S"
+          },
+          "maxItems": 12,
+          "uniqueItems": true
+        },
+        "slotStartsAt": {
+          "type": "string",
+          "format": "date-time"
         }
       },
       "additionalProperties": false

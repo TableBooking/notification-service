@@ -17,7 +17,7 @@
     "format": "prettier --write .",
     "format:check": "prettier --check .",
     "check": "npm run typecheck && npm run lint && npm run format:check",
-    "test": "tsc -p tsconfig.test.json && node --test .test-dist/test/config.test.js .test-dist/test/event.test.js",
+    "test": "tsc -p tsconfig.test.json && node --test .test-dist/test/config.test.js .test-dist/test/event.test.js .test-dist/test/topology.test.js",
     "migrate": "node dist/migrate.js",
     "bootstrap": "node scripts/bootstrap.mjs",
     "test:integration": "tsc -p tsconfig.test.json && node --test .test-dist/test/integration.test.js",

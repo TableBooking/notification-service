@@ -1,4 +1,5 @@
 import { publishConfirmed } from './publish-confirmed.js';
+import { declareTopology, retryTarget } from './topology.js';
 import { Injectable, type OnModuleInit, type OnModuleDestroy } from '@nestjs/common';
 import { PinoLogger } from 'nestjs-pino';
 import amqp from 'amqplib';
@@ -36,25 +37,7 @@ export class Messaging implements OnModuleInit, OnModuleDestroy {
         if (!this.stopping) void conn.close().catch(() => {});
       });
       const queue = config.MQ_QUEUE;
-      await ch.assertExchange(config.MQ_EVENTS_EXCHANGE, 'topic', { durable: true });
-      await ch.assertExchange(config.MQ_RETRY_EXCHANGE, 'direct', { durable: true });
-      await ch.assertExchange(config.MQ_DLX, 'direct', { durable: true });
-      await ch.assertQueue(queue, { durable: true });
-      await ch.bindQueue(queue, config.MQ_EVENTS_EXCHANGE, config.MQ_ROUTING_KEY);
-      await ch.assertQueue(config.MQ_DLQ, { durable: true });
-      await ch.bindQueue(config.MQ_DLQ, config.MQ_DLX, queue);
-      for (const delay of config.MQ_RETRY_DELAYS_MS) {
-        const retry = queue + '.retry.' + delay;
-        await ch.assertQueue(retry, {
-          durable: true,
-          arguments: {
-            'x-message-ttl': delay,
-            'x-dead-letter-exchange': '',
-            'x-dead-letter-routing-key': queue,
-          },
-        });
-        await ch.bindQueue(retry, config.MQ_RETRY_EXCHANGE, retry);
-      }
+      await declareTopology(ch, config);
       await ch.prefetch(config.MQ_PREFETCH);
       await ch.consume(
         queue,
@@ -75,7 +58,7 @@ export class Messaging implements OnModuleInit, OnModuleDestroy {
               await publishConfirmed(
                 ch,
                 delay === undefined ? config.MQ_DLX : config.MQ_RETRY_EXCHANGE,
-                delay === undefined ? queue : queue + '.retry.' + delay,
+                delay === undefined ? queue : retryTarget(config, delay).routingKey,
                 msg.content,
                 { ...msg.properties.headers, 'x-retry-count': attempt + 1 },
               );

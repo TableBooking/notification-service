@@ -13,14 +13,19 @@ import { DomainController, DomainConsumer } from './modules/notification/notific
 import { Messaging } from './infrastructure/messaging/messaging.service.js';
 @Controller('health')
 class HealthController {
-  constructor(private readonly db: Database) {}
+  constructor(
+    private readonly db: Database,
+    private readonly messaging: Messaging,
+  ) {}
   @Get('live') live() {
     return { status: 'ok' };
   }
   @Get('ready') async ready() {
     try {
       await this.db.ready();
-      return { status: 'ready' };
+      if (config.CONSUMER_ENABLED === 'true' && !this.messaging.connected)
+        throw new Error('Consumer unavailable');
+      return { status: 'ready', messaging: this.messaging.connected ? 'connected' : 'disabled' };
     } catch {
       throw new ServiceUnavailableException();
     }

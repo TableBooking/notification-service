@@ -32,6 +32,7 @@
     "@nestjs/config": "12.1.0",
     "@nestjs/core": "12.3.3",
     "@nestjs/platform-express": "12.3.3",
+    "@tablebooking/contracts": "file:vendor/tablebooking-contracts-1.0.0.tgz",
     "ajv": "8.20.0",
     "ajv-formats": "3.0.1",
     "amqplib": "0.10.9",

@@ -200,3 +200,9 @@ npm.cmd run provision:broker
 ```
 
 Để gửi qua SMTP thật, điền cấu hình nhà cung cấp vào `.env`, bỏ override `SMTP_HOST: mailpit` trong `compose.yaml`, rồi chạy lại bước khởi động service.
+
+## Shared contracts (1.0.0)
+
+Event validation và các kiểu event dùng `@tablebooking/contracts` từ https://github.com/TableBooking/shared-contracts. Gói được khóa tại `vendor/tablebooking-contracts-1.0.0.tgz` và package-lock.json để `npm ci`/Docker build độc lập, không cần source của service khác hoặc GitHub token trong image. Commit cả file vendor khi bàn giao.
+
+Schema JSON còn trong repo là snapshot cũ; runtime event validator đã chuyển sang package. Sửa schema tại shared-contracts, chạy tests, phát hành phiên bản mới rồi nâng từng service theo kế hoạch consumer trước producer. Không sửa snapshot local để thay đổi wire contract. Quyền JWT/ownership, kiểm tra producer, state machine và outbox/inbox vẫn do service này xử lý.

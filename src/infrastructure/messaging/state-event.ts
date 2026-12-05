@@ -1,32 +1,8 @@
-import Ajv2020 from 'ajv/dist/2020.js';
-import addFormats from 'ajv-formats';
-import { readFileSync } from 'node:fs';
+import { EVENT_TYPES, createEventValidator, type BookingStateChangedEvent } from '@tablebooking/contracts';
 import { createHash } from 'node:crypto';
-const ajv = new Ajv2020.default({ allErrors: true });
-addFormats.default(ajv);
-const validate = ajv.compile(JSON.parse(readFileSync('contracts/state-event.schema.json', 'utf8')));
-export interface StateEvent {
-  eventId: string;
-  eventType: string;
-  aggregateId: string;
-  aggregateVersion: number;
-  occurredAt: string;
-  correlationId: string;
-  data: {
-    customerId: string;
-    email: string;
-    slotId: string;
-    partySize: number;
-    state: string;
-    previousState: string | null;
-    actorId: string;
-    tableId?: string | null;
-    tableIds?: string[];
-    reason?: string | null;
-    commandId?: string;
-    slotStartsAt?: string;
-  };
-}
+
+export type StateEvent = BookingStateChangedEvent;
+const validate = createEventValidator([EVENT_TYPES.STATE_CHANGED]);
 export function parseEvent(value: unknown): StateEvent {
   if (!validate(value)) throw new Error('Invalid state event schema');
   return value as StateEvent;

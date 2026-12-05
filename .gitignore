@@ -10,3 +10,7 @@ coverage/
 .env.*
 !.env.example
 !.env.bootstrap.example
+
+# Versioned contract package for independent Docker builds.
+!vendor/
+!vendor/*.tgz

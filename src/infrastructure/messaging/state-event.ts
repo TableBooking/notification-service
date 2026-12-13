@@ -1,4 +1,8 @@
-import { EVENT_TYPES, createEventValidator, type BookingStateChangedEvent } from '@tablebooking/contracts';
+import {
+  EVENT_TYPES,
+  createEventValidator,
+  type BookingStateChangedEvent,
+} from '@tablebooking/contracts';
 import { createHash } from 'node:crypto';
 
 export type StateEvent = BookingStateChangedEvent;

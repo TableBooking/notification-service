@@ -83,7 +83,11 @@ export class DomainConsumer implements OnModuleInit, OnModuleDestroy {
         ev.data.slotId +
         '; số khách ' +
         ev.data.partySize +
-        (ev.data.tableIds?.length ? '; bàn ' + ev.data.tableIds.join(', ') : ev.data.tableId ? '; bàn ' + ev.data.tableId : '') +
+        (ev.data.tableIds?.length
+          ? '; bàn ' + ev.data.tableIds.join(', ')
+          : ev.data.tableId
+            ? '; bàn ' + ev.data.tableId
+            : '') +
         (ev.data.reason ? '; lý do ' + ev.data.reason : '');
       await c.query(
         'INSERT INTO notification.notification_jobs(id,event_id,booking_id,customer_id,recipient_email,type,title,message,aggregate_version,email_enabled,in_app_enabled,delivery_status,skip_reason) VALUES($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12,$13)',
